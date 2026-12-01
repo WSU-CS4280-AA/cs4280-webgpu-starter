@@ -4,10 +4,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>WebGPU L-System Trees (Starter)</title>
+  <title>WebGPU L-System Trees</title>
   <style>
-    body { margin: 0; background: #27272a; display: flex; justify-content: center; padding: 24px; }
-    canvas { width: min(90vw, 600px); aspect-ratio: 1; display: block; }
+    body {
+      margin: 0;
+      background: #27272a;
+      display: flex;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    canvas {
+      width: min(90vw, 600px);
+      aspect-ratio: 1;
+      display: block;
+    }
   </style>
 </head>
 
@@ -24,9 +35,6 @@
     //   3. WebGPU draws the segments as a line list
     // A symbol with several rules picks one at random (a stochastic grammar).
     //
-    // The grammars, the WebGPU drawing, and the controls are done. Fill in
-    // the three TODOs in order; the canvas is blank until TODO 1 is done,
-    // then shows a straight stalk until TODOs 2 and 3. See final.html.
 
     const grammars = {
       "fractal plant": {
@@ -62,7 +70,11 @@
       // TODO 1: build and return a new string. For each character ch of s:
       //   - if rules[ch] exists, append chooseRule(rules[ch])
       //   - otherwise append ch unchanged (a terminal)
-      return s;
+      let out = "";
+      for (const ch of s) {
+        out += rules[ch] ? chooseRule(rules[ch]) : ch;
+      }
+      return out;
     }
 
     // f: move forward and draw   +/-: turn   [: push state   ]: pop state   @: leaf
@@ -78,8 +90,12 @@
           y = ny;
         }
         // TODO 2: "+" turns left (a += angle); "-" turns right (a -= angle).
+        else if (ch === "+") a += angle;
+        else if (ch === "-") a -= angle;
 
         // TODO 3: "[" pushes [x, y, a] onto stack; "]" pops them back.
+        else if (ch === "[") stack.push([x, y, a]);
+        else if (ch === "]") [x, y, a] = stack.pop();
 
         else if (ch === "@") leaves.push([x, y]);
       }

@@ -4,10 +4,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>WebGPU Game of Life (Starter)</title>
+  <title>WebGPU Game of Life</title>
   <style>
-    body { margin: 0; background: #27272a; display: flex; justify-content: center; padding: 24px; }
-    canvas { width: min(90vw, 768px); aspect-ratio: 3 / 2; display: block; }
+    body {
+      margin: 0;
+      background: #27272a;
+      display: flex;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    canvas {
+      width: min(90vw, 768px);
+      aspect-ratio: 3 / 2;
+      display: block;
+    }
   </style>
 </head>
 
@@ -24,8 +35,7 @@
     //   2. we copy `next` back into `cells`
     //   3. a render pass draws `cells` as a full-screen picture
     //
-    // Everything except the two TODOs in the compute shader is done. Until
-    // they are filled in, the random grid never changes. See final.html.
+
     const W = 96, H = 64;
 
     const wgslSource = `
@@ -53,13 +63,24 @@
         //   Loop dx and dy over -1, 0, 1, skip (0, 0), and add
         //   cells[cellIndex(x + dx, y + dy)].
         var n = 0u;
+        for (var dy = -1; dy <= 1; dy++) {
+          for (var dx = -1; dx <= 1; dx++) {
+            if (dx != 0 || dy != 0) {
+              n += cells[cellIndex(x + dx, y + dy)];
+            }
+          }
+        }
 
         // TODO 2: apply the rules and write the result to next[cellIndex(x, y)].
         //   - a dead cell with exactly 3 live neighbors becomes alive (1u)
         //   - a live cell with 2 or 3 live neighbors stays alive (1u)
         //   - every other cell is dead (0u)
-        // For now the grid just copies itself, so nothing changes.
-        next[cellIndex(x, y)] = cells[cellIndex(x, y)];
+        let alive = cells[cellIndex(x, y)] == 1u;
+        if (n == 3u || (alive && n == 2u)) {
+          next[cellIndex(x, y)] = 1u;
+        } else {
+          next[cellIndex(x, y)] = 0u;
+        }
       }
 
       // ---- Render: a full-screen triangle, colored by cell -------------
